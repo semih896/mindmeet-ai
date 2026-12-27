@@ -2,12 +2,13 @@
 # Hedefler: Hugging Face Spaces (Docker, 16 GB RAM, port 7860) ve Render Free (port $PORT)
 # Kredi kartı ve alan adı gerektirmez; PostgreSQL olarak Neon Free ile birlikte çalışır.
 
-FROM node:22-alpine AS web-build
+FROM node:22-slim AS web-build
 WORKDIR /web
-COPY apps/web/package.json apps/web/package-lock.json* ./
-RUN npm ci
+# package.json tüm sürümleri tam sabitler; Windows lockfile'ındaki platforma özel binary eksikliğini önlemek için Linux yerel kurulum yapılır
+COPY apps/web/package.json ./
+RUN npm install --no-audit --no-fund
 COPY apps/web ./
-RUN npm run build
+RUN rm -f package-lock.json && npm run build
 
 FROM python:3.12-slim
 WORKDIR /app
