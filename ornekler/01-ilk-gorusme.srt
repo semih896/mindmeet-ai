@@ -1,0 +1,11 @@
+1
+00:00:08,000 --> 00:00:15,000
+İlk siparişi 500 adet olarak onayladık.
+
+2
+00:00:34,000 --> 00:00:40,000
+Teslim süresi 30 gün olacak.
+
+3
+00:01:08,000 --> 00:01:12,000
+Nakliye fiyata dahil mi?

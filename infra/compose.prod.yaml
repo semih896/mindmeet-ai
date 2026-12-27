@@ -1,0 +1,27 @@
+# MindMeet AI • Üretim Linux VPS Ek Yapılandırması
+# Kullanım: docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d --build
+# Yalnız 80 ve 443 portları dışarıya açıktır; DB, storage, worker ve mailpit dışarı kapalıdır.
+services:
+  api:
+    environment:
+      APP_ENV: production
+      ENABLE_DEMO_SEED: "false"
+      SESSION_COOKIE_SECURE: "true"
+
+  web:
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN zorunludur (örn. mindmeet.example.com)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Üretimde yerel posta yakalayıcısı kapalıdır
+  mailpit:
+    profiles: ["disabled-in-prod"]
+
+volumes:
+  caddy_data:
+  caddy_config:

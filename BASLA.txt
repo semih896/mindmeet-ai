@@ -1,0 +1,21 @@
+MINDMEET AI  /  ANTIGRAVITY BAŞLANGIÇ PAKETİ
+
+1. ZIP dosyasını çıkar. İçindeki AGENTS.md'nin doğrudan göründüğü MindMeet_AI klasörünü Antigravity'de çalışma alanı olarak aç.
+2. Aşağıdaki metni sohbete yapıştır.
+
+AGENTS.md, URUN.md, DESIGN.md, MIMARI.md, DENEYAP.md ve KABUL.md dosyalarını bütünüyle oku. MindMeet_Tasarim.pdf dosyasındaki ekranları ve ornekler ile referans klasörlerini incele. MindMeet AI’ı bu şartnameye göre şimdi geliştir. Önce toplantı oluşturma, kalıcı kayıt, Deneyap simülatörüne alarm teslimi ve makbuzun webde görünmesi akışını çalıştır. Sonra kalan tüm aşamaları tamamla. Her aşamayı test et ve DURUM.md dosyasını güncelle. Planla yetinme. Dış erişim gerektiren testi açıkça ayır ve diğer işleri sürdür.
+
+3. Oturum bölünürse şunu yaz.
+
+AGENTS.md ve DURUM.md'yi oku. Mevcut dosyaları ve test sonuçlarını doğrula. KABUL.md içindeki ilk tamamlanmamış adımdan devam et, kalan aşamaları kodla ve test et.
+
+PAKETİN SINIRI
+Bu bir uygulama üretim şartnamesidir. Hazır sunucu, yüklenebilir firmware veya yayında site içermez. Harici hesap, model, cihaz ve alan adı kullanmadan önce yapılandırma gerekir. Ayrı sunulan tek parça komut, buradaki .md belgelerinin birleştirilmiş halidir. İki yöntemi aynı anda kullanmana gerek yok.
+
+ÖRNEKLER
+SRT'ler kurgusal Atlas Teknik görüşmeleridir. Aynı projeye sırayla aktar. İlk görüşmenin kararlarını onayla. İkinci kayıttaki 45 gün teklif olarak kalmalı. Beklentiler KABUL.md'de.
+
+C++ REFERANSI
+referans/AlarmLogic.h tek toplantının varsayılan dört alarm eşiğini hesaplayan taşınabilir örnektir. Bu dosya .ino değildir. GPIO, NVS, ağ ve LCD katmanlarını Antigravity üretecek. Her döngüde dönen consumed değerini aynı gerçekleşme ve alarm kimlikleri için koru. Yeni erteleme kimliğinde yalnız 4. biti (16) temizle. Saat değiştiğinde eski alarm kimliklerini yenileriyle karıştırma. Üretim sürümünde özel eşikler için sunucudan gelen alerts dizisini kullan. Aynı anda çalacak çıktıları birleştir. Derleme testi için paket kökünde şu komutu çalıştır.
+g++ -std=c++11 -Wall -Wextra -Werror -pedantic referans/test_alarm.cpp -o test_alarm
+Linux/macOS için ./test_alarm, Windows için .\test_alarm.exe çalıştır.

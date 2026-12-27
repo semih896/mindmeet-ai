@@ -1,0 +1,25 @@
+# Docker build context dışlamaları (hızlı Render/VPS derlemesi ve sıfır sır sızıntısı)
+.git/
+.venv/
+.local/
+.env
+.env.local
+.neon
+node_modules/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/.vite/
+tests/e2e/node_modules/
+playwright-report/
+test-results/
+storage/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+firmware/MindMeetClock/build/
+firmware/MindMeetClock/local_secrets.h
+docs/screenshots/
+docs/*.pdf
+*.log
+*.exe

@@ -1,0 +1,38 @@
+# MindMeet AI • Render Free Blueprint (0 TL, Kredi Kartı Gerektirmez + Neon PostgreSQL 18)
+# Kullanım: Depoyu GitHub'a yükleyin -> Render.com -> New + -> Blueprint -> Neon DATABASE_URL yapıştırın.
+services:
+  - type: web
+    name: mindmeet-ai
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile.free
+    dockerContext: .
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health/live
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ENABLE_DEMO_SEED
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: ALLOW_HF_IFRAME
+        value: "false"
+      - key: STORAGE_MODE
+        value: local
+      - key: STT_ENABLED
+        value: "false"
+      - key: AI_PROVIDER
+        value: local_extractor
+      - key: ALLOW_EXTERNAL_AI
+        value: "false"
+      - key: WORKER_POLL_INTERVAL_SECONDS
+        value: "5"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: DEVICE_TOKEN_PEPPER
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node / Web
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+apps/web/coverage/
+playwright-report/
+test-results/
+
+# Local runtime & secrets (NEVER commit)
+.env
+.env.local
+.local/
+storage/
+*.log
+*.exe
+
+# Firmware build artifacts & local Wi-Fi credentials
+firmware/MindMeetClock/build/
+firmware/MindMeetClock/local_secrets.h
+.neon

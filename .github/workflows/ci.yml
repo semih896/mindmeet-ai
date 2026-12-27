@@ -1,0 +1,71 @@
+name: MindMeet AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-and-firmware-logic:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mindmeet_admin
+          POSTGRES_PASSWORD: ci_admin_password
+          POSTGRES_DB: mindmeet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system deps (ffmpeg, DejaVu font, g++)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core g++ postgresql-client
+      - name: Provision non-superuser mindmeet_app role (NOBYPASSRLS)
+        env:
+          PGPASSWORD: ci_admin_password
+        run: |
+          psql -h 127.0.0.1 -U mindmeet_admin -d mindmeet -c "CREATE ROLE mindmeet_app LOGIN PASSWORD 'ci_app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;"
+          psql -h 127.0.0.1 -U mindmeet_admin -d mindmeet -c "GRANT CONNECT ON DATABASE mindmeet TO mindmeet_app; GRANT USAGE ON SCHEMA public TO mindmeet_app; ALTER DEFAULT PRIVILEGES FOR ROLE mindmeet_admin IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO mindmeet_app;"
+      - name: Install Python dependencies
+        run: pip install -r services/api/requirements.txt
+      - name: Generate CI .env and run Alembic migration
+        run: |
+          python scripts/gen_secrets.py --force
+          sed -i 's|127.0.0.1:55432|127.0.0.1:5432|g' .env
+          sed -i 's|DATABASE_URL=.*|DATABASE_URL=postgresql+psycopg://mindmeet_app:ci_app_password@127.0.0.1:5432/mindmeet|' .env
+          sed -i 's|DATABASE_ADMIN_URL=.*|DATABASE_ADMIN_URL=postgresql+psycopg://mindmeet_admin:ci_admin_password@127.0.0.1:5432/mindmeet|' .env
+          cd services/api && alembic upgrade head
+      - name: Lint Python (ruff)
+        run: ruff check services/api/app services/worker tools/device-sim --ignore E501,F401
+      - name: Run Backend & 12-Meeting Benchmark pytest
+        run: pytest tests/backend -v
+      - name: Compile & run C++ reference and 16-scenario Deneyap logic tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic referans/test_alarm.cpp -o test_alarm && ./test_alarm
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic tests/firmware/test_device_scenarios.cpp -o test_device && ./test_device
+
+  web-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package.json
+      - name: Install, typecheck, test, and build web
+        working-directory: apps/web
+        run: |
+          npm install
+          npm run typecheck
+          npm test
+          npm run build

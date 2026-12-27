@@ -1,0 +1,47 @@
+# MindMeet AI • Caddy Üretim / Yerel Ters Vekil (TLS, WS, SSE, CSP, HSTS)
+# Üretimde APP_DOMAIN ortam değişkenini kendi alan adınızla değiştirin (örn. mindmeet.example.com).
+{$APP_DOMAIN::80} {
+	encode zstd gzip
+
+	# Güvenlik başlıkları
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'"
+	}
+
+	# Yükleme sınırı (ses/transkript yüklemeleri 55 MB)
+	request_body {
+		max_size 55MB
+	}
+
+	# API, WebSocket ve SSE (tamponlamayı kapat: flush_interval -1)
+	handle /api/* {
+		reverse_proxy api:8000 {
+			flush_interval -1
+			transport http {
+				read_timeout 120s
+				write_timeout 120s
+			}
+		}
+	}
+
+	handle /health/* {
+		reverse_proxy api:8000
+	}
+
+	# PWA ve SPA statik derlemesi
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+
+		@static path /assets/* /icons/*
+		header @static Cache-Control "public, max-age=31536000, immutable"
+
+		@sw path /sw.js /manifest.webmanifest
+		header @sw Cache-Control "no-cache"
+	}
+}

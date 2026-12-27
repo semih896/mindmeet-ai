@@ -1,0 +1,20 @@
+{
+  "name": "MindMeet AI • Sınır Tanımazlar",
+  "short_name": "MindMeet AI",
+  "description": "Geçen sefer neye karar verdik, kim neyi üstlendi, bugün neyi sormalıyım?",
+  "start_url": "/bugun",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F7FB",
+  "theme_color": "#2854DA",
+  "lang": "tr-TR",
+  "icons": [
+    {
+      "src": "/icons/mindmeet-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

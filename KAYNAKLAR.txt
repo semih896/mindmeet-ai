@@ -1,0 +1,22 @@
+MindMeet AI • Okuma ve doğrulama bağlantıları
+
+Tasarım ve etkileşim
+https://github.com/voltagent/awesome-design-md
+https://github.com/uxuiprinciples/agent-skills
+https://github.com/uxuiprinciples/agent-skills/blob/main/ai-interface-reviewer/SKILL.md
+https://github.com/uxuiprinciples/agent-skills/blob/main/flow-checker/SKILL.md
+https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum
+https://antigravity.google/docs/rules/
+
+Klasik Deneyap ve PWM
+https://www.deneyapkart.org/docs/pin-tanimlamalari-dydk
+https://cdn.deneyapkart.org/media-v2/cke-uploads/2024/05/30/dydk_detaylpinozellikleritablosu.pdf
+https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html
+
+Kayıt, veri ve AI
+https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static
+https://github.com/SYSTRAN/faster-whisper
+https://ai.google.dev/gemini-api/docs/structured-output
+https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+https://genai.owasp.org/llmrisk/llm01-prompt-injection/

@@ -1,0 +1,15 @@
+1
+00:00:06,000 --> 00:00:12,000
+Atlas Teknik için teslim süresini tekrar ele alalım.
+
+2
+00:00:35,000 --> 00:00:39,000
+Önceki sipariş miktarını değiştirmiyoruz.
+
+3
+00:01:14,000 --> 00:01:20,000
+45 gün öneriyoruz, henüz onay yok.
+
+4
+00:01:38,000 --> 00:01:45,000
+Selin revize teklifi gönderecek.

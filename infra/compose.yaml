@@ -1,0 +1,94 @@
+# MindMeet AI • Yerel Geliştirme Docker Compose
+# Çalıştırma: docker compose -f infra/compose.yaml up --build
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-mindmeet_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD gerekli}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD gerekli}
+      POSTGRES_DB: mindmeet
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-app-role.sh:/docker-entrypoint-initdb.d/01-init-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-mindmeet_admin} -d mindmeet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_ADMIN_USER:-mindmeet_admin}:${POSTGRES_ADMIN_PASSWORD}@db:5432/mindmeet
+    command: ["sh", "-c", "cd /app/services/api && alembic upgrade head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://mindmeet_app:${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD gerekli}@db:5432/mindmeet
+      STORAGE_LOCAL_DIR: /var/lib/mindmeet/storage
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    volumes:
+      - storage:/var/lib/mindmeet/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.worker
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://mindmeet_app:${POSTGRES_APP_PASSWORD}@db:5432/mindmeet
+      STORAGE_LOCAL_DIR: /var/lib/mindmeet/storage
+    volumes:
+      - storage:/var/lib/mindmeet/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Yalnız geliştirmede yerel posta yakalayıcısı (üretim compose.prod.yaml içinde kapalı!)
+  mailpit:
+    image: axllent/mailpit:v1.22
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  pgdata:
+  storage:
